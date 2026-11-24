@@ -1,3 +1,4 @@
+#pragma once
 #include <SFML/Graphics.hpp>
 #include "Component.h"
 
@@ -7,6 +8,10 @@ struct Entity
 {
   // Item
   bool collected;
+
+  int damage;
+  int durability;
+  int max_durability;
 
   // Actor
   sf::Vector2f path_end;
@@ -34,7 +39,7 @@ struct Entity
 // Actors
 Entity npc_generation(AssetManager &am,int sprite_index,sf::Vector2f start,sf::Vector2f end);
 void npc_movement(Entity &npc);
-void npc_walk_to_detination(Entity &npc);
+void npc_walk_to_destination(Entity &npc);
 void npc_draw(Entity &npc,sf::RenderWindow &window);
 
 // Player
@@ -51,5 +56,5 @@ Entity axe_generate_default(AssetManager &am,sf::Vector2f position);
 Entity wood_generate_default(AssetManager &am,sf::Vector2f position);
 Entity coin_generate_default(AssetManager &am,sf::Vector2f position);
 Entity knife_generate_default(AssetManager &am,sf::Vector2f position);
-Entity shover_generate_default(AssetManager &am,sf::Vector2f position);
+Entity shovel_generate_default(AssetManager &am,sf::Vector2f position);
 Entity pickaxe_generate_default(AssetManager &am,sf::Vector2f position);

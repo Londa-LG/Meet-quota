@@ -22,7 +22,6 @@ Entity npc_generation(AssetManager &am,int sprite_index,sf::Vector2f start,sf::V
   npc.sprite.setTexture(am.character_texture);
   npc.sprite.setTextureRect(am.characters[sprite_index]);
   npc.sprite.setPosition(npc.path_start);
-  npc.sprite.scale(2,2);
 
   return npc;
 }
@@ -39,7 +38,7 @@ void npc_movement(Entity &npc)
   }
 }
 
-void npc_walk_to_detination(Entity &npc)
+void npc_walk_to_destination(Entity &npc)
 {
   if((npc.destination.y > npc.sprite.getPosition().y) && ((npc.destination.y - npc.sprite.getPosition().y) >= npc.transform.acceleration.y))
   {
@@ -78,8 +77,10 @@ void npc_draw(Entity &npc,sf::RenderWindow &window)
 Entity player_generation(AssetManager &am)
 {
   Entity player;
-  player.movement = {false,false,false,false,false,false};
   player.size = {16,16};
+  player.movement_pix = 4;
+  player.movement_seconds = 2;
+  player.movement = {false,false,false,false,false,false};
 
   // Generate transform
   player.transform.position = {400,300};
@@ -214,11 +215,100 @@ void handle_collision_player_box(Entity &player,BoundingBox b_box)
 }
 
 // Items
-/*
-Entity axe_generate_default(AssetManager &am,sf::Vector2f position);
-Entity wood_generate_default(AssetManager &am,sf::Vector2f position);
-Entity coin_generate_default(AssetManager &am,sf::Vector2f position);
-Entity knife_generate_default(AssetManager &am,sf::Vector2f position);
-Entity shover_generate_default(AssetManager &am,sf::Vector2f position);
-Entity pickaxe_generate_default(AssetManager &am,sf::Vector2f position);
-*/
+Entity axe_generate_default(AssetManager &am,sf::Vector2f position)
+{
+  Entity axe;
+  axe.damage = 5;
+  axe.durability = 60;
+  axe.name = "A iron axe";
+  axe.collected = false;
+  axe.description = "It's an iron axe use it to cut wood";
+
+  axe.type = Entity_type::Item;
+  axe.sprite.setTexture(am.world_texture); 
+  axe.sprite.setTextureRect(am.tiles[127]);
+  axe.sprite.setPosition(position);
+  axe.b_box = generate_bounding_box(sf::Vector2f(0,0),sf::Vector2f(16,16));
+
+  return axe;
+}
+
+Entity wood_generate_default(AssetManager &am,sf::Vector2f position)
+{
+  Entity wood;
+  wood.name = "Log";
+  wood.collected = false;
+  wood.type = Entity_type::Item;
+  wood.description = "A log, from a tree.";
+
+  wood.sprite.setTexture(am.world_texture);
+  wood.sprite.setTextureRect(am.tiles[106]);
+  wood.sprite.setPosition(position);
+  wood.b_box = generate_bounding_box(sf::Vector2f(0,0),sf::Vector2f(16,16));
+
+  return wood;
+}
+
+Entity coin_generate_default(AssetManager &am,sf::Vector2f position)
+{
+  Entity coin;
+  coin.collected = false;
+  coin.name = "Gold coin";
+  coin.type = Entity_type::Item;
+  coin.description = "A gold coin used as local currency";
+
+  coin.sprite.setTexture(am.world_texture); 
+  coin.sprite.setTextureRect(am.tiles[93]);
+  coin.sprite.setPosition(position);
+  coin.b_box = generate_bounding_box(sf::Vector2f(0,0),sf::Vector2f(16,16));
+
+  return coin;
+}
+
+Entity knife_generate_default(AssetManager &am,sf::Vector2f position)
+{
+  Entity knife;
+  knife.collected = false;
+  knife.name = "Small knife";
+  knife.type = Entity_type::Item;
+  knife.description = "It's a small knife";
+
+  knife.sprite.setTexture(am.character_texture); 
+  knife.sprite.setTextureRect(am.tiles[103]);
+  knife.sprite.setPosition(position);
+  knife.b_box = generate_bounding_box(sf::Vector2f(0,0),sf::Vector2f(16,16));
+
+  return knife;
+}
+
+Entity shovel_generate_default(AssetManager &am,sf::Vector2f position)
+{
+  Entity shovel;
+  shovel.collected = false;
+  shovel.name = "Shovel";
+  shovel.type = Entity_type::Item;
+  shovel.description = "It's a shovel.";
+
+  shovel.sprite.setTexture(am.world_texture); 
+  shovel.sprite.setTextureRect(am.tiles[128]);
+  shovel.sprite.setPosition(position);
+  shovel.b_box = generate_bounding_box(sf::Vector2f(0,0),sf::Vector2f(16,16));
+
+  return shovel;
+}
+
+Entity pickaxe_generate_default(AssetManager &am,sf::Vector2f position)
+{
+  Entity pickaxe;
+  pickaxe.collected = false;
+  pickaxe.name = "Shovel";
+  pickaxe.type = Entity_type::Item;
+  pickaxe.description = "It's a pickaxe.";
+
+  pickaxe.sprite.setTexture(am.world_texture); 
+  pickaxe.sprite.setTextureRect(am.tiles[115]);
+  pickaxe.sprite.setPosition(position);
+  pickaxe.b_box = generate_bounding_box(sf::Vector2f(0,0),sf::Vector2f(16,16));
+
+  return pickaxe;
+}

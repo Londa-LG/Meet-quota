@@ -1,12 +1,13 @@
+#pragma once
 #include <SFML/Graphics.hpp>
 #include <vector>
 
 struct AssetManager
 {
-  int tile_width = 16;
-  int tile_height = 16;
-  int total_tiles_v = 11;
-  int total_tiles_h = 12;
+  int tile_width;
+  int tile_height;
+  int total_tiles_v;
+  int total_tiles_h;
 
   sf::Texture world_texture;
   sf::Texture character_texture;
@@ -41,6 +42,15 @@ struct BoundingBox
   sf::RectangleShape sprite;
 };
 
+struct Button
+{
+  sf::Text label;
+  sf::Vector2f size;
+  sf::Vector2f position;
+  sf::RectangleShape button;
+};
+
+
 // AssetManager
 AssetManager asset_manager_generation();
 void load_tiles(AssetManager &am,std::string texture_name);
@@ -50,3 +60,9 @@ void load_characters(AssetManager &am,std::string texture_name);
 bool collision_detection_box(BoundingBox b_box1,BoundingBox b_box2);
 bool collision_detection_point(BoundingBox b_box,sf::Vector2f point);
 BoundingBox generate_bounding_box(sf::Vector2f poistion,sf::Vector2f size);
+
+// Button
+Button button_generate_default();
+Button button_generate(AssetManager &am,std::string text,sf::Vector2f p_position,sf::Vector2f p_size);
+bool button_detect_click(Button &btn,sf::RenderWindow &window);
+void button_draw(Button &btn,sf::RenderWindow &window);
