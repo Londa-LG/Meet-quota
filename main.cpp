@@ -1,10 +1,10 @@
 #include <SFML/Graphics.hpp>
-#include "Entity.h"
 #include "System.h"
+#include "Game.h"
  
 int main()
 {
-    sf::RenderWindow window(sf::VideoMode(800,600), "Meet your quota");
+    /*sf::RenderWindow window(sf::VideoMode(800,600), "Meet your quota");
     window.setFramerateLimit(60);
 
     AssetManager am = asset_manager_generation();
@@ -34,6 +34,8 @@ int main()
         }
 
         player_movement(player);
+        npc_movement(npc);
+        npc_walk_to_destination(npc);
 
         window.clear(sf::Color::White);
         window.draw(axe.sprite);
@@ -46,6 +48,13 @@ int main()
         player_draw(player,window);
         window.display();
     }
+    */
+
+    Game game;
+
+    game_init(game);
+
+    run(game);
 
     return EXIT_SUCCESS;
 }

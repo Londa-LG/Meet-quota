@@ -1,0 +1,275 @@
+#include <SFML/Graphics.hpp>
+#include "Game.h"
+
+// Start menu
+Menu start_menu_generate(Game &game,AssetManager &am)
+{
+  Menu start;
+
+  start.title.setFont(am.font);
+  start.title.setString(game.title);
+  start.title.setCharacterSize(40);
+  start.title.setStyle(sf::Text::Bold);
+  start.title.setFillColor(sf::Color::Black);
+  start.title.setPosition((game.width/2 - 150),(game.height/2 - 50));
+
+  start.start_ins.setFont(am.font);
+  start.start_ins.setString("Click Enter to start");
+
+  start.start_ins.setCharacterSize(20);
+  start.start_ins.setFillColor(sf::Color::Black);
+  start.start_ins.setPosition((game.width/2 - 100),(game.height - 200));
+
+  return start;
+}
+
+void start_menu_update(bool flags[],sf::RenderWindow &window)
+{
+  if(flags[0])
+  {
+    window.setView(window.getDefaultView());
+  }
+}
+
+void start_menu_event_handling(sf::Event &event,bool flags[])
+{
+  if(flags[0])
+  {
+    if(event.type == sf::Event::KeyPressed)
+    {
+      if(event.key.code == sf::Keyboard::Enter)
+        {
+          flags[1] = true;
+          flags[0] = false;
+        }
+    }
+  }
+}
+
+void start_menu_draw(bool flags[],Menu &start,sf::RenderWindow &window)
+{
+  if(flags[0])
+  {
+
+    window.draw(start.title);
+    window.draw(start.start_ins);
+  }
+}
+
+// Pause menu
+Menu pause_menu_generate(Game &game,AssetManager &am)
+{
+  Menu pause;
+  Button btn_quit, btn_continue;
+
+  sf::Vector2f btn_size = {280,20};
+  sf::Vector2f bg_size = {300,75};
+  sf::Vector2f bg_position = {(game.width/2.0f - bg_size.x/2.0f),(game.height/2.0f - bg_size.y/2.0f)};
+
+  pause.background.setSize(bg_size);
+  pause.background.setOutlineThickness(4);
+  pause.background.setPosition(bg_position);
+  pause.background.setFillColor(sf::Color::Black);
+  pause.background.setOutlineColor(sf::Color::Black);
+
+  btn_quit = button_generate(am,"Quit game",{bg_position.x + 10,bg_position.y + 45},btn_size);
+  btn_continue = button_generate(am,"Continue",{bg_position.x + 10,bg_position.y + 10},btn_size);
+
+  pause.buttons.push_back(btn_quit);
+  pause.buttons.push_back(btn_continue);
+
+  return pause;
+}
+
+void pause_menu_handle_quit(sf::RenderWindow &window)
+{
+  window.close();
+}
+
+void pause_menu_handle_continue(bool flags[])
+{
+  flags[1] = true;
+  flags[2] = false;
+}
+
+void pause_menu_draw(Menu &pause,sf::RenderWindow &window,bool flags[])
+{
+  if(flags[2])
+  {
+    window.draw(pause.background);
+    for(int i=0;i<pause.buttons.size();i++)
+    {
+      button_draw(pause.buttons[i],window);
+    }
+  }
+}
+
+void pause_menu_update(sf::RenderWindow &window,bool flags[])
+{
+  if(flags[2])
+  {
+    window.setView(window.getDefaultView());
+  }
+}
+
+void pause_menu_event_handling(Menu &pause,sf::Event &event,sf::RenderWindow &window,bool flags[])
+{
+  if(flags[2])
+  {
+    if(event.type == sf::Event::KeyPressed)
+    {
+      if(event.key.code == sf::Keyboard::Escape)
+        {
+          flags[1] = true;
+          flags[2] = false;
+        }
+    }
+    if(button_detect_click(pause.buttons[0],window))
+    {
+      pause_menu_handle_quit(window);
+    }
+    if(button_detect_click(pause.buttons[1],window))
+    {
+      pause_menu_handle_continue(flags);
+    }
+  }
+}
+
+// Gameplay
+void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am)
+{
+  game.player = player_generation(am);
+  game.actors.push_back(npc_generation(am,84,{10,200},{300,200}));
+  
+  game.items.push_back(axe_generate_default(am,{50,50}));
+  game.items.push_back(wood_generate_default(am,{80,50}));
+  game.items.push_back(coin_generate_default(am,{110,50}));
+  game.items.push_back(knife_generate_default(am,{140,50}));
+  game.items.push_back(shovel_generate_default(am,{170,50}));
+  game.items.push_back(pickaxe_generate_default(am,{200,50}));
+}
+
+void gameplay_event_handling(Game &game,sf::Event &event,bool flags[])
+{
+  if((flags[1]) && (!flags[2]))
+  {
+    if(event.type == sf::Event::KeyPressed)
+    {
+      if(event.key.code == sf::Keyboard::Escape)
+      {
+        game.state_flags[2] = true;
+      }
+      if(event.key.code == sf::Keyboard::A)
+      {
+        game.player.movement.moving_left = true;
+      }
+      if(event.key.code == sf::Keyboard::D)
+      {
+        game.player.movement.moving_right = true;
+      }
+      if(event.key.code == sf::Keyboard::W)
+      {
+        game.player.movement.moving_up = true;
+      }
+      if(event.key.code == sf::Keyboard::S)
+      {
+        game.player.movement.moving_down = true;
+      }
+    }
+
+    if(event.type == sf::Event::KeyReleased)
+    {
+      if(event.key.code == sf::Keyboard::A)
+      {
+        game.player.movement.moving_left = false;
+      }
+      if(event.key.code == sf::Keyboard::D)
+      {
+        game.player.movement.moving_right = false;
+      }
+      if(event.key.code == sf::Keyboard::W)
+      {
+        game.player.movement.moving_up = false;
+      }
+      if(event.key.code == sf::Keyboard::S)
+      {
+        game.player.movement.moving_down = false;
+      }
+    }
+  }
+}
+
+void gameplay_update(Game &game,sf::RenderWindow &window,bool flags[])
+{
+  if((flags[1]) && (!flags[2]))
+  {
+    player_movement(game.player);
+  }
+}
+
+void gameplay_draw(Game &game,AssetManager &am,sf::RenderWindow &window,bool flags[])
+{
+  if((flags[1]) && (!flags[2]))
+  {
+    player_draw(game.player,window);
+    for(int i=0;i<game.items.size();i++)
+    {
+      item_draw(game.items[i],window);
+    }
+    for(int i=0;i<game.actors.size();i++)
+    {
+      npc_draw(game.actors[i],window);
+    }
+  }
+}
+
+// Game
+void run(Game &game)
+{
+  while(game.window.isOpen())
+  {
+    sf::Event event;
+    while(game.window.pollEvent(event))
+    {
+      if(event.type == sf::Event::Closed)
+      {
+        game.window.close();
+      }
+
+      start_menu_event_handling(event,game.state_flags);
+      pause_menu_event_handling(game.menus[1],event,game.window,game.state_flags);
+      gameplay_event_handling(game,event,game.state_flags);
+    }
+
+    start_menu_update(game.state_flags,game.window);
+    pause_menu_update(game.window,game.state_flags);
+    gameplay_update(game,game.window,game.state_flags);
+
+    game.window.clear(sf::Color::White);
+    gameplay_draw(game,game.am,game.window,game.state_flags);
+    start_menu_draw(game.state_flags,game.menus[0],game.window);
+    pause_menu_draw(game.menus[3],game.window,game.state_flags);
+    game.window.display();
+  }
+}
+
+void game_init(Game &game)
+{
+  game.width = 600;
+  game.height = 600;
+  game.frame_rate = 60;
+  game.full_screen = false;
+  game.title = "Meet Quota";
+
+  game.window.create(sf::VideoMode(game.width,game.height),game.title);
+  game.window.setFramerateLimit(game.frame_rate);
+
+  game.state_flags[0] = true;
+  game.state_flags[1] = false;
+  game.state_flags[2] = false;
+
+  game.am = asset_manager_generation();
+  game.menus[0] = start_menu_generate(game,game.am);
+  game.menus[1] = pause_menu_generate(game,game.am);
+}
+

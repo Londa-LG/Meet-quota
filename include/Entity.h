@@ -58,3 +58,4 @@ Entity coin_generate_default(AssetManager &am,sf::Vector2f position);
 Entity knife_generate_default(AssetManager &am,sf::Vector2f position);
 Entity shovel_generate_default(AssetManager &am,sf::Vector2f position);
 Entity pickaxe_generate_default(AssetManager &am,sf::Vector2f position);
+void item_draw(Entity &item,sf::RenderWindow &window);

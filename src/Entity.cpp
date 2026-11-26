@@ -5,6 +5,8 @@
 Entity npc_generation(AssetManager &am,int sprite_index,sf::Vector2f start,sf::Vector2f end)
 {
   Entity npc;
+  npc.movement_pix = 4;
+  npc.movement_seconds = 8;
   npc.movement = {false,false,false,false,false,false};
   npc.path_start = start;
   npc.path_end = end;
@@ -215,6 +217,11 @@ void handle_collision_player_box(Entity &player,BoundingBox b_box)
 }
 
 // Items
+void item_draw(Entity &item,sf::RenderWindow &window)
+{
+  window.draw(item.sprite);
+}
+
 Entity axe_generate_default(AssetManager &am,sf::Vector2f position)
 {
   Entity axe;

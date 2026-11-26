@@ -9,6 +9,7 @@ struct AssetManager
   int total_tiles_v;
   int total_tiles_h;
 
+  sf::Font font;
   sf::Texture world_texture;
   sf::Texture character_texture;
   std::vector<sf::IntRect> tiles;

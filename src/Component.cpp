@@ -10,6 +10,8 @@ AssetManager asset_manager_generation()
   am.total_tiles_v = 11;
   am.total_tiles_h = 12;
 
+  am.font.loadFromFile("assets/font/pixelfy_sans.ttf");
+
   load_tiles(am,"assets/textures/world.png");
   load_characters(am,"assets/textures/character.png");
 
@@ -94,4 +96,46 @@ BoundingBox generate_bounding_box(sf::Vector2f position,sf::Vector2f size)
   b_box.sprite.setFillColor(sf::Color::Transparent);
 
   return b_box;
+}
+
+// Button
+Button button_generate(AssetManager &am,std::string text,sf::Vector2f p_position,sf::Vector2f p_size)
+{
+  Button btn;
+
+  btn.size = p_size;
+  btn.position = p_position;
+
+  btn.label.setFont(am.font);
+  btn.label.setString(text);
+  btn.label.setCharacterSize(18);
+  btn.label.setFillColor(sf::Color::Black);
+  btn.label.setPosition(btn.position.x + 10,btn.position.y - 2);
+
+  btn.button.setSize(btn.size);
+  btn.button.setPosition(btn.position);
+  btn.button.setOutlineThickness(4);
+  btn.button.setFillColor(sf::Color::Yellow);
+  btn.button.setOutlineColor(sf::Color::Yellow);
+
+  return btn;
+}
+bool button_detect_click(Button &btn,sf::RenderWindow &window)
+{
+  if(sf::Mouse::isButtonPressed(sf::Mouse::Left))
+  {
+    sf::Vector2f m_position = {sf::Mouse::getPosition(window).x/1.0f,sf::Mouse::getPosition(window).y/1.0f};
+
+    if((m_position.x > btn.position.x) && (m_position.x < (btn.position.x + btn.size.x)) && (m_position.y > btn.position.y) && (m_position.y < (btn.position.y + btn.size.y)))
+    {
+      return true;
+    }
+  }
+
+  return false;
+}
+void button_draw(Button &btn,sf::RenderWindow &window)
+{
+  window.draw(btn.button);
+  window.draw(btn.label);
 }
