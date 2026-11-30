@@ -1,5 +1,6 @@
 #include <SFML/Graphics.hpp>
 #include "Game.h"
+#include <iostream>
 
 // Start menu
 Menu start_menu_generate(Game &game,AssetManager &am)
@@ -138,6 +139,7 @@ void pause_menu_event_handling(Menu &pause,sf::Event &event,sf::RenderWindow &wi
 // Gameplay
 void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am)
 {
+  game.camera.reset(sf::FloatRect(0,0,game.camera_size.x,game.camera_size.y));
   game.player = player_generation(am);
   game.actors.push_back(npc_generation(am,84,{10,200},{300,200}));
   
@@ -204,6 +206,10 @@ void gameplay_update(Game &game,sf::RenderWindow &window,bool flags[])
   if((flags[1]) && (!flags[2]))
   {
     player_movement(game.player);
+    item_collection(game);
+    game.camera.setCenter(game.player.sprite.getPosition().x,game.player.sprite.getPosition().y);
+    window.setView(game.camera);
+    item_cleaning(game);
   }
 }
 
@@ -211,7 +217,6 @@ void gameplay_draw(Game &game,AssetManager &am,sf::RenderWindow &window,bool fla
 {
   if((flags[1]) && (!flags[2]))
   {
-    player_draw(game.player,window);
     for(int i=0;i<game.items.size();i++)
     {
       item_draw(game.items[i],window);
@@ -219,6 +224,33 @@ void gameplay_draw(Game &game,AssetManager &am,sf::RenderWindow &window,bool fla
     for(int i=0;i<game.actors.size();i++)
     {
       npc_draw(game.actors[i],window);
+    }
+    player_draw(game.player,window);
+  }
+}
+
+void item_cleaning(Game &game)
+{
+  std::vector<Entity> items;
+
+  for(int i=0;i<game.items.size();i++)
+  {
+    if(!game.items[i].collected)
+    {
+      items.push_back(game.items[i]);
+    }
+  }
+
+  game.items = items;
+}
+
+void item_collection(Game &game)
+{
+  for(int i=0;i<game.items.size();i++)
+  {
+    if(collision_detection_player(game.player,game.items[i].b_box))
+    {
+      game.items[i].collected = true;
     }
   }
 }
@@ -248,7 +280,7 @@ void run(Game &game)
     game.window.clear(sf::Color::White);
     gameplay_draw(game,game.am,game.window,game.state_flags);
     start_menu_draw(game.state_flags,game.menus[0],game.window);
-    pause_menu_draw(game.menus[3],game.window,game.state_flags);
+    pause_menu_draw(game.menus[1],game.window,game.state_flags);
     game.window.display();
   }
 }
@@ -271,5 +303,6 @@ void game_init(Game &game)
   game.am = asset_manager_generation();
   game.menus[0] = start_menu_generate(game,game.am);
   game.menus[1] = pause_menu_generate(game,game.am);
+  gameplay_init(game,game.window,game.am);
 }
 

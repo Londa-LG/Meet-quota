@@ -219,7 +219,10 @@ void handle_collision_player_box(Entity &player,BoundingBox b_box)
 // Items
 void item_draw(Entity &item,sf::RenderWindow &window)
 {
-  window.draw(item.sprite);
+  if(!item.collected)
+  {
+    window.draw(item.sprite);
+  }
 }
 
 Entity axe_generate_default(AssetManager &am,sf::Vector2f position)
@@ -235,7 +238,7 @@ Entity axe_generate_default(AssetManager &am,sf::Vector2f position)
   axe.sprite.setTexture(am.world_texture); 
   axe.sprite.setTextureRect(am.tiles[127]);
   axe.sprite.setPosition(position);
-  axe.b_box = generate_bounding_box(sf::Vector2f(0,0),sf::Vector2f(16,16));
+  axe.b_box = generate_bounding_box(sf::Vector2f(position.x,position.y),sf::Vector2f(16,16));
 
   return axe;
 }
@@ -251,7 +254,7 @@ Entity wood_generate_default(AssetManager &am,sf::Vector2f position)
   wood.sprite.setTexture(am.world_texture);
   wood.sprite.setTextureRect(am.tiles[106]);
   wood.sprite.setPosition(position);
-  wood.b_box = generate_bounding_box(sf::Vector2f(0,0),sf::Vector2f(16,16));
+  wood.b_box = generate_bounding_box(sf::Vector2f(position.x,position.y),sf::Vector2f(16,16));
 
   return wood;
 }
@@ -267,7 +270,7 @@ Entity coin_generate_default(AssetManager &am,sf::Vector2f position)
   coin.sprite.setTexture(am.world_texture); 
   coin.sprite.setTextureRect(am.tiles[93]);
   coin.sprite.setPosition(position);
-  coin.b_box = generate_bounding_box(sf::Vector2f(0,0),sf::Vector2f(16,16));
+  coin.b_box = generate_bounding_box(sf::Vector2f(position.x,position.y),sf::Vector2f(16,16));
 
   return coin;
 }
@@ -283,7 +286,7 @@ Entity knife_generate_default(AssetManager &am,sf::Vector2f position)
   knife.sprite.setTexture(am.character_texture); 
   knife.sprite.setTextureRect(am.tiles[103]);
   knife.sprite.setPosition(position);
-  knife.b_box = generate_bounding_box(sf::Vector2f(0,0),sf::Vector2f(16,16));
+  knife.b_box = generate_bounding_box(sf::Vector2f(position.x,position.y),sf::Vector2f(16,16));
 
   return knife;
 }
@@ -299,7 +302,7 @@ Entity shovel_generate_default(AssetManager &am,sf::Vector2f position)
   shovel.sprite.setTexture(am.world_texture); 
   shovel.sprite.setTextureRect(am.tiles[128]);
   shovel.sprite.setPosition(position);
-  shovel.b_box = generate_bounding_box(sf::Vector2f(0,0),sf::Vector2f(16,16));
+  shovel.b_box = generate_bounding_box(sf::Vector2f(position.x,position.y),sf::Vector2f(16,16));
 
   return shovel;
 }
@@ -315,7 +318,7 @@ Entity pickaxe_generate_default(AssetManager &am,sf::Vector2f position)
   pickaxe.sprite.setTexture(am.world_texture); 
   pickaxe.sprite.setTextureRect(am.tiles[115]);
   pickaxe.sprite.setPosition(position);
-  pickaxe.b_box = generate_bounding_box(sf::Vector2f(0,0),sf::Vector2f(16,16));
+  pickaxe.b_box = generate_bounding_box(sf::Vector2f(position.x,position.y),sf::Vector2f(16,16));
 
   return pickaxe;
 }

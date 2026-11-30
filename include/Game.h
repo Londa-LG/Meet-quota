@@ -15,6 +15,14 @@ struct Menu
 
 struct Game
 {
+  // Score
+  int score;
+  sf::Text score_label;
+
+  // Camera
+  sf::View camera;
+  sf::Vector2f camera_size = {240,280};
+
   // Menu
   Menu menus[2]; // 0: start, 1: pause
 
@@ -57,6 +65,9 @@ void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am);
 void gameplay_event_handling(Game &game,sf::Event &event,bool flags[]);
 void gameplay_update(Game &game,sf::RenderWindow &window,bool flags[]);
 void gameplay_draw(Game &game,AssetManager &am,sf::RenderWindow &window,bool flags[]);
+
+void item_cleaning(Game &game);
+void item_collection(Game &game);
 
 // Game
 void run(Game &game);
