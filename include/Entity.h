@@ -9,6 +9,7 @@ struct Entity
   // Item
   bool collected;
 
+  int value;
   int damage;
   int durability;
   int max_durability;

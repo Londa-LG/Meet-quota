@@ -1,5 +1,6 @@
 #include <SFML/Graphics.hpp>
 #include "Game.h"
+#include <sstream>
 #include <iostream>
 
 // Start menu
@@ -139,6 +140,13 @@ void pause_menu_event_handling(Menu &pause,sf::Event &event,sf::RenderWindow &wi
 // Gameplay
 void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am)
 {
+  std::stringstream ss;
+  game.score = 0;
+  ss << "Value: " << game.score;
+  game.score_label.setFont(am.font);
+  game.score_label.setString(ss.str());
+  game.score_label.setCharacterSize(12);
+  game.score_label.setFillColor(sf::Color::Black);
   game.camera.reset(sf::FloatRect(0,0,game.camera_size.x,game.camera_size.y));
   game.player = player_generation(am);
   game.actors.push_back(npc_generation(am,84,{10,200},{300,200}));
@@ -203,11 +211,13 @@ void gameplay_event_handling(Game &game,sf::Event &event,bool flags[])
 
 void gameplay_update(Game &game,sf::RenderWindow &window,bool flags[])
 {
+  sf::Vector2f camera_pos = {game.player.sprite.getPosition().x,game.player.sprite.getPosition().y};
   if((flags[1]) && (!flags[2]))
   {
     player_movement(game.player);
     item_collection(game);
-    game.camera.setCenter(game.player.sprite.getPosition().x,game.player.sprite.getPosition().y);
+    game.camera.setCenter(camera_pos.x,camera_pos.y);
+    game.score_label.setPosition(camera_pos.x - 110, camera_pos.y - 130);
     window.setView(game.camera);
     item_cleaning(game);
   }
@@ -226,6 +236,7 @@ void gameplay_draw(Game &game,AssetManager &am,sf::RenderWindow &window,bool fla
       npc_draw(game.actors[i],window);
     }
     player_draw(game.player,window);
+    window.draw(game.score_label);
   }
 }
 
@@ -246,11 +257,17 @@ void item_cleaning(Game &game)
 
 void item_collection(Game &game)
 {
+  std::stringstream ss;
+
   for(int i=0;i<game.items.size();i++)
   {
     if(collision_detection_player(game.player,game.items[i].b_box))
     {
       game.items[i].collected = true;
+      game.score += game.items[i].value;
+
+      ss << "Value: " << game.score;
+      game.score_label.setString(ss.str());
     }
   }
 }

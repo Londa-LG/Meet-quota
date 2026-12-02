@@ -228,6 +228,7 @@ void item_draw(Entity &item,sf::RenderWindow &window)
 Entity axe_generate_default(AssetManager &am,sf::Vector2f position)
 {
   Entity axe;
+  axe.value = 5;
   axe.damage = 5;
   axe.durability = 60;
   axe.name = "A iron axe";
@@ -246,6 +247,7 @@ Entity axe_generate_default(AssetManager &am,sf::Vector2f position)
 Entity wood_generate_default(AssetManager &am,sf::Vector2f position)
 {
   Entity wood;
+  wood.value = 1;
   wood.name = "Log";
   wood.collected = false;
   wood.type = Entity_type::Item;
@@ -262,6 +264,7 @@ Entity wood_generate_default(AssetManager &am,sf::Vector2f position)
 Entity coin_generate_default(AssetManager &am,sf::Vector2f position)
 {
   Entity coin;
+  coin.value = 10;
   coin.collected = false;
   coin.name = "Gold coin";
   coin.type = Entity_type::Item;
@@ -278,6 +281,7 @@ Entity coin_generate_default(AssetManager &am,sf::Vector2f position)
 Entity knife_generate_default(AssetManager &am,sf::Vector2f position)
 {
   Entity knife;
+  knife.value = 3;
   knife.collected = false;
   knife.name = "Small knife";
   knife.type = Entity_type::Item;
@@ -294,6 +298,7 @@ Entity knife_generate_default(AssetManager &am,sf::Vector2f position)
 Entity shovel_generate_default(AssetManager &am,sf::Vector2f position)
 {
   Entity shovel;
+  shovel.value = 4;
   shovel.collected = false;
   shovel.name = "Shovel";
   shovel.type = Entity_type::Item;
@@ -310,6 +315,7 @@ Entity shovel_generate_default(AssetManager &am,sf::Vector2f position)
 Entity pickaxe_generate_default(AssetManager &am,sf::Vector2f position)
 {
   Entity pickaxe;
+  pickaxe.value = 6;
   pickaxe.collected = false;
   pickaxe.name = "Shovel";
   pickaxe.type = Entity_type::Item;
