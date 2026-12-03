@@ -142,6 +142,7 @@ void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am)
 {
   std::stringstream ss;
   game.score = 0;
+  game.camera_size = {240,240};
   ss << "Value: " << game.score;
   game.score_label.setFont(am.font);
   game.score_label.setString(ss.str());
@@ -149,6 +150,7 @@ void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am)
   game.score_label.setFillColor(sf::Color::Black);
   game.camera.reset(sf::FloatRect(0,0,game.camera_size.x,game.camera_size.y));
   game.player = player_generation(am);
+  game.collector = npc_generation(am,86,{350,350},{300,200});
   game.actors.push_back(npc_generation(am,84,{10,200},{300,200}));
   
   game.items.push_back(axe_generate_default(am,{50,50}));
@@ -214,10 +216,11 @@ void gameplay_update(Game &game,sf::RenderWindow &window,bool flags[])
   sf::Vector2f camera_pos = {game.player.sprite.getPosition().x,game.player.sprite.getPosition().y};
   if((flags[1]) && (!flags[2]))
   {
+    start_dialog(game.d_box,game.collector,window);
     player_movement(game.player);
     item_collection(game);
     game.camera.setCenter(camera_pos.x,camera_pos.y);
-    game.score_label.setPosition(camera_pos.x - 110, camera_pos.y - 130);
+    game.score_label.setPosition(camera_pos.x - 110, camera_pos.y - 120);
     window.setView(game.camera);
     item_cleaning(game);
   }
@@ -236,6 +239,8 @@ void gameplay_draw(Game &game,AssetManager &am,sf::RenderWindow &window,bool fla
       npc_draw(game.actors[i],window);
     }
     player_draw(game.player,window);
+    npc_draw(game.collector,window);
+    dialog_box_draw(game.d_box,window);
     window.draw(game.score_label);
   }
 }
@@ -268,6 +273,96 @@ void item_collection(Game &game)
 
       ss << "Value: " << game.score;
       game.score_label.setString(ss.str());
+    }
+  }
+}
+
+// Dialog box
+DialogBox dialog_box_generate(AssetManager &am)
+{
+  DialogBox d_box;
+  
+  d_box.wait = 0;
+  d_box.show = false;
+  d_box.font = am.font;
+  d_box.page_index = 0;
+  d_box.font_size = 20;
+  d_box.turned_page = false;
+  d_box.page_duration = 140;
+  d_box.default_text = "...!\n...!\n...!";
+
+  d_box.size = {760,100};
+  d_box.position = {20,480};
+  d_box.text_position = {30,490};
+
+  d_box.text.setFont(am.font);
+  d_box.text.setString(d_box.default_text);
+  d_box.text.setFillColor(sf::Color::Black);
+  d_box.text.setPosition(d_box.text_position);
+  d_box.text.setCharacterSize(d_box.font_size);
+
+  d_box.outline.setPosition(d_box.position);
+  d_box.outline.setOutlineThickness(2);
+  d_box.outline.setFillColor(sf::Color::White);
+  d_box.outline.setSize(sf::Vector2f(760,100));
+  d_box.outline.setOutlineColor(sf::Color::Blue);
+
+  return d_box;
+}
+
+void dialog_box_draw(DialogBox &d_box,sf::RenderWindow &window)
+{
+  if(d_box.show)
+  {
+    window.draw(d_box.text);
+    window.draw(d_box.outline);
+  }
+}
+
+void dialog_box_update(DialogBox &d_box)
+{
+  if(d_box.turned_page)
+  {
+    d_box.text.setString(d_box.dialog[d_box.page_index]);
+    d_box.turned_page = false;
+  }
+}
+
+void dialog_box_turn_page(DialogBox &d_box)
+{
+  d_box.page_index++;
+  if(d_box.page_index < d_box.dialog.size())
+  {
+    d_box.turned_page = true;
+  }
+  else if(d_box.page_index >= d_box.dialog.size())
+  {
+    d_box.show = false;
+    d_box.page_index = 0;
+    d_box.text.setString(d_box.dialog[d_box.page_index]);
+  }
+}
+
+void dialog_box_load_dialog(DialogBox &d_box,std::string p_dialog)
+{
+  int size = d_box.dialog.size();
+  d_box.dialog.push_back(p_dialog);
+  if(size == 0)
+  {
+    d_box.text.setString(d_box.dialog[d_box.page_index]);
+  }
+}
+
+void start_dialog(DialogBox &d_box,Entity &npc,sf::RenderWindow &window)
+{
+  if(sf::Mouse::isButtonPressed(sf::Mouse::Left))
+  {
+    sf::Vector2f mousePosition = {sf::Mouse::getPosition(window).x / 1.0f, sf::Mouse::getPosition(window).y / 1.0f};
+    sf::FloatRect npcBounds = npc.sprite.getGlobalBounds();
+
+    if((mousePosition.x > npcBounds.left) && (mousePosition.x < (npcBounds.left + npcBounds.width)))
+    {
+      d_box.show = true;
     }
   }
 }
@@ -318,8 +413,10 @@ void game_init(Game &game)
   game.state_flags[2] = false;
 
   game.am = asset_manager_generation();
+  game.d_box = dialog_box_generate(game.am);
   game.menus[0] = start_menu_generate(game,game.am);
   game.menus[1] = pause_menu_generate(game,game.am);
+
   gameplay_init(game,game.window,game.am);
 }
 
