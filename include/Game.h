@@ -13,6 +13,28 @@ struct Menu
   sf::RectangleShape background;
 };
 
+struct DialogBox
+{
+  bool show;
+  bool turned_page;
+
+  int wait;
+  int font_size;
+  int page_index;
+  int page_duration;
+
+  sf::Font font;
+  sf::Text text;
+  std::string default_text;
+  sf::RectangleShape outline;
+
+  sf::Vector2f size;
+  sf::Vector2f position;
+  sf::Vector2f text_position;
+
+  std::vector<std::string> dialog;
+};
+
 struct Game
 {
   // Score
@@ -21,7 +43,7 @@ struct Game
 
   // Camera
   sf::View camera;
-  sf::Vector2f camera_size = {240,280};
+  sf::Vector2f camera_size;
 
   // Menu
   Menu menus[2]; // 0: start, 1: pause
@@ -29,7 +51,11 @@ struct Game
   // Gameplay
   std::vector<Entity> items;
   std::vector<Entity> actors;
+
+  DialogBox d_box;
+
   Entity player;
+  Entity collector;
 
   // General
   int width;
@@ -58,6 +84,16 @@ void pause_menu_handle_quit(sf::RenderWindow &window);
 void pause_menu_update(sf::RenderWindow &window,bool flags[]);
 void pause_menu_draw(Menu &pause,sf::RenderWindow &window,bool flags[]);
 void pause_menu_event_handling(Menu &pause,sf::Event &event,sf::RenderWindow &window,bool flags[]);
+
+// Dialog box
+DialogBox dialog_box_generate(AssetManager &am);
+
+void dialog_box_update(DialogBox &d_box);
+void dialog_box_turn_page(DialogBox &d_box);
+void dialog_box_draw(DialogBox &d_box,sf::RenderWindow &window);
+void dialog_box_load_dialog(DialogBox &d_box,std::string p_dialog);
+
+void start_dialog(DialogBox &d_box,Entity &npc,sf::RenderWindow &window);
 
 // Gameplay
 void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am);
