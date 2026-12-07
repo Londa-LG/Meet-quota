@@ -142,6 +142,9 @@ void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am)
 {
   std::stringstream ss;
   game.score = 0;
+  game.layers[0] = layer_init("asets/layers/test_room_floor.csv");
+  game.layers[1] = layer_init("asets/layers/test_room_objects.csv");
+  game.layers[2] = layer_init("asets/layers/test_room_characters.csv");
   game.camera_size = {240,240};
   ss << "Value: " << game.score;
   game.score_label.setFont(am.font);
@@ -216,13 +219,14 @@ void gameplay_update(Game &game,sf::RenderWindow &window,bool flags[])
   sf::Vector2f camera_pos = {game.player.sprite.getPosition().x,game.player.sprite.getPosition().y};
   if((flags[1]) && (!flags[2]))
   {
-    start_dialog(game.d_box,game.collector,window);
+    start_dialog(game,game.d_box,game.collector,window);
     player_movement(game.player);
     item_collection(game);
     game.camera.setCenter(camera_pos.x,camera_pos.y);
     game.score_label.setPosition(camera_pos.x - 110, camera_pos.y - 120);
     window.setView(game.camera);
     item_cleaning(game);
+    dialog_box_update(game.d_box);
   }
 }
 
@@ -230,6 +234,8 @@ void gameplay_draw(Game &game,AssetManager &am,sf::RenderWindow &window,bool fla
 {
   if((flags[1]) && (!flags[2]))
   {
+    layer_draw(game.layers[0],am.world_texture,am.tiles,window);
+    layer_draw(game.layers[1],am.world_texture,am.tiles,window);
     for(int i=0;i<game.items.size();i++)
     {
       item_draw(game.items[i],window);
@@ -353,18 +359,8 @@ void dialog_box_load_dialog(DialogBox &d_box,std::string p_dialog)
   }
 }
 
-void start_dialog(DialogBox &d_box,Entity &npc,sf::RenderWindow &window)
+void start_dialog(Game &game,DialogBox &d_box,Entity &npc,sf::RenderWindow &window)
 {
-  if(sf::Mouse::isButtonPressed(sf::Mouse::Left))
-  {
-    sf::Vector2f mousePosition = {sf::Mouse::getPosition(window).x / 1.0f, sf::Mouse::getPosition(window).y / 1.0f};
-    sf::FloatRect npcBounds = npc.sprite.getGlobalBounds();
-
-    if((mousePosition.x > npcBounds.left) && (mousePosition.x < (npcBounds.left + npcBounds.width)))
-    {
-      d_box.show = true;
-    }
-  }
 }
 
 // Game

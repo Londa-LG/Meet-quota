@@ -1,4 +1,5 @@
 #include "Component.h"
+#include <fstream>
 
 // AssetManager
 AssetManager asset_manager_generation()
@@ -138,4 +139,97 @@ void button_draw(Button &btn,sf::RenderWindow &window)
 {
   window.draw(btn.button);
   window.draw(btn.label);
+}
+
+// World
+Layer layer_init(std::string filename)
+{
+  Layer layer;
+  layer.tile_size = 16;
+  layer.total_rows = 11;
+  layer.total_tiles = 132;
+  layer.total_columns = 12;
+
+  std::ifstream file(filename);
+  std::string row,numb;
+  int row_index = 0;
+  int column_index = 0;
+
+  while(file >> row)
+  {
+    int start = 0;
+    for(int i=0; i<row.length(); i++)
+    {
+      if(row.at(i) == ',')
+      {
+        for(int j=start; j<i; j++)
+        {
+          numb += row.at(j);
+        }
+
+        Mapping m1;
+        m1.column = column_index * layer.tile_size;
+        m1.row = row_index * layer.tile_size;
+        m1.id = std::stoi(numb);
+        layer.layer_tiles.push_back(m1);
+
+        numb.clear();
+        start = i + 1;
+        column_index++;
+      }
+    }
+    row_index++;
+    column_index = 0;
+  }
+
+  file.close();
+
+  return layer;
+}
+
+void layer_detect_transform(int raw)
+{
+ /* For handling Tiled id system.
+     Id's have rotaion incoded in them. */
+  uint32_t rawGid = raw;
+
+  bool flipH = (rawGid & 0x80000000) != 0;
+  bool flipV = (rawGid & 0x40000000) != 0;
+  bool flipD = (rawGid & 0x20000000) != 0;
+
+  uint32_t tileGid = rawGid & 0x1FFFFFF;
+}
+
+int layer_remove_rotation(int raw)
+{
+  // Getting raw tile id
+  uint32_t tileGid = raw & 0x1FFFFFFF;
+  return tileGid;
+}
+
+void layer_draw(Layer &layer,sf::Texture &texture,std::vector<sf::IntRect> &tiles,sf::RenderWindow &window)
+{
+  int index;
+  for(int i=0; i<layer.layer_tiles.size(); i++)
+  {
+    Mapping m = layer.layer_tiles[i];
+    if((m.id >= 0) && (m.id < layer.total_tiles))
+    {
+      sf::Sprite tile;
+      tile.setTexture(texture);
+      tile.setColor(sf::Color::White);
+      tile.setTextureRect(tiles[m.id]);
+      tile.setPosition(m.column,m.row);
+      window.draw(tile);
+    }
+    else if(m.id >= 0){
+      int id = layer_remove_rotation(m.id);
+      sf::Sprite tile;
+      tile.setTexture(texture);
+      tile.setTextureRect(tiles[id]);
+      tile.setColor(sf::Color::White);
+      tile.setPosition(m.column,m.row);
+      window.draw(tile);
+    }
+  }
 }

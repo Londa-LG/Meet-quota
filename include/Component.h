@@ -51,6 +51,21 @@ struct Button
   sf::RectangleShape button;
 };
 
+struct Mapping
+{
+  int id;
+  int row;
+  int column;
+};
+
+struct Layer
+{
+  int tile_size;
+  int total_rows;
+  int total_tiles;
+  int total_columns;
+  std::vector<Mapping> layer_tiles;
+};
 
 // AssetManager
 AssetManager asset_manager_generation();
@@ -67,3 +82,10 @@ Button button_generate_default();
 Button button_generate(AssetManager &am,std::string text,sf::Vector2f p_position,sf::Vector2f p_size);
 bool button_detect_click(Button &btn,sf::RenderWindow &window);
 void button_draw(Button &btn,sf::RenderWindow &window);
+
+// World 
+Layer layer_init(std::string filename);
+
+int layer_remove_rotation(int raw);
+void layer_detect_transform(int raw);
+void layer_draw(Layer &layer,sf::Texture &texture,std::vector<sf::IntRect> &tiles,sf::RenderWindow &window);
