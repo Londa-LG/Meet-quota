@@ -142,6 +142,16 @@ void button_draw(Button &btn,sf::RenderWindow &window)
 }
 
 // World
+Mapping mapping_generate(std::string numb,int column_index,int size,int row_index)
+{
+  Mapping m1;
+  m1.column = column_index * size;
+  m1.row = row_index * size;
+  m1.id = std::stoi(numb);
+
+  return m1;
+}
+
 Layer layer_init(std::string filename)
 {
   Layer layer;
@@ -150,10 +160,12 @@ Layer layer_init(std::string filename)
   layer.total_tiles = 132;
   layer.total_columns = 12;
 
+
   std::ifstream file(filename);
   std::string row,numb;
   int row_index = 0;
   int column_index = 0;
+    
 
   while(file >> row)
   {
@@ -167,11 +179,7 @@ Layer layer_init(std::string filename)
           numb += row.at(j);
         }
 
-        Mapping m1;
-        m1.column = column_index * layer.tile_size;
-        m1.row = row_index * layer.tile_size;
-        m1.id = std::stoi(numb);
-        layer.layer_tiles.push_back(m1);
+        layer.layer_tiles.push_back(mapping_generate(numb,column_index,layer.tile_size,row_index));
 
         numb.clear();
         start = i + 1;

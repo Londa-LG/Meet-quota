@@ -1,7 +1,6 @@
 #include <SFML/Graphics.hpp>
 #include "Game.h"
 #include <sstream>
-#include <iostream>
 
 // Start menu
 Menu start_menu_generate(Game &game,AssetManager &am)
@@ -142,9 +141,9 @@ void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am)
 {
   std::stringstream ss;
   game.score = 0;
-  game.layers[0] = layer_init("asets/layers/test_room_floor.csv");
-  game.layers[1] = layer_init("asets/layers/test_room_objects.csv");
-  game.layers[2] = layer_init("asets/layers/test_room_characters.csv");
+  game.layers[0] = layer_init("assets/layers/test_room_floor.csv");
+  game.layers[1] = layer_init("assets/layers/test_room_objects.csv");
+  game.layers[2] = layer_init("assets/layers/test_room_characters.csv");
   game.camera_size = {240,240};
   ss << "Value: " << game.score;
   game.score_label.setFont(am.font);

@@ -85,7 +85,7 @@ Entity player_generation(AssetManager &am)
   player.movement = {false,false,false,false,false,false};
 
   // Generate transform
-  player.transform.position = {400,300};
+  player.transform.position = {20,20};
   player.transform.maxVel = player.movement_pix / (0.5 * player.movement_seconds);
   player.transform.acceleration.x = pow(player.transform.maxVel,2) / (2 * player.movement_pix);
   player.transform.acceleration.y = pow(player.transform.maxVel,2) / (2 * player.movement_pix);
