@@ -48,6 +48,14 @@ void load_tiles(AssetManager &am,std::string texture_name)
 }
 
 // Bounding box
+void update_box_position(BoundingBox &box,sf::Vector2f position)
+{
+  box.top = position.y;
+  box.left = position.x;
+  box.right = position.x + box.size.x;
+  box.bottom = position.y + box.size.y;
+}
+
 bool collision_detection_box(BoundingBox b_box1,BoundingBox b_box2)
 {
   if(b_box1.right < b_box2.left)

@@ -96,7 +96,7 @@ void dialog_box_turn_page(DialogBox &d_box);
 void dialog_box_draw(DialogBox &d_box,sf::RenderWindow &window);
 void dialog_box_load_dialog(DialogBox &d_box,std::string p_dialog);
 
-void start_dialog(Game &game,DialogBox &d_box,Entity &npc,sf::RenderWindow &window);
+void start_dialog(Game &game);
 
 // Gameplay
 void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am);

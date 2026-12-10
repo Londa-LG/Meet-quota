@@ -1,6 +1,7 @@
 #include <SFML/Graphics.hpp>
 #include "Game.h"
 #include <sstream>
+#include <iostream>
 
 // Start menu
 Menu start_menu_generate(Game &game,AssetManager &am)
@@ -51,7 +52,6 @@ void start_menu_draw(bool flags[],Menu &start,sf::RenderWindow &window)
 {
   if(flags[0])
   {
-
     window.draw(start.title);
     window.draw(start.start_ins);
   }
@@ -152,8 +152,7 @@ void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am)
   game.score_label.setFillColor(sf::Color::Black);
   game.camera.reset(sf::FloatRect(0,0,game.camera_size.x,game.camera_size.y));
   game.player = player_generation(am);
-  game.collector = npc_generation(am,86,{350,350},{300,200});
-  game.actors.push_back(npc_generation(am,84,{10,200},{300,200}));
+  game.actors.push_back(npc_generation(am,84,{50,90},{300,200}));
   
   game.items.push_back(axe_generate_default(am,{50,50}));
   game.items.push_back(wood_generate_default(am,{80,50}));
@@ -172,6 +171,13 @@ void gameplay_event_handling(Game &game,sf::Event &event,bool flags[])
       if(event.key.code == sf::Keyboard::Escape)
       {
         game.state_flags[2] = true;
+      }
+      if(event.key.code == sf::Keyboard::Space)
+      {
+        if(game.d_box.show == true)
+        {
+          dialog_box_turn_page(game.d_box);
+        }
       }
       if(event.key.code == sf::Keyboard::A)
       {
@@ -213,19 +219,32 @@ void gameplay_event_handling(Game &game,sf::Event &event,bool flags[])
   }
 }
 
+void handle_npc_collisions(Game &game)
+{
+  if(collision_detection_box(game.player.b_box,game.actors[0].b_box))
+  {
+    //handle_collision_player_box(game.player,game.actors[0].b_box);
+  }
+}
+
 void gameplay_update(Game &game,sf::RenderWindow &window,bool flags[])
 {
   sf::Vector2f camera_pos = {game.player.sprite.getPosition().x,game.player.sprite.getPosition().y};
   if((flags[1]) && (!flags[2]))
   {
-    start_dialog(game,game.d_box,game.collector,window);
+    start_dialog(game);
     player_movement(game.player);
+    handle_npc_collisions(game);
+    dialog_box_update(game.d_box);
     item_collection(game);
+
     game.camera.setCenter(camera_pos.x,camera_pos.y);
     game.score_label.setPosition(camera_pos.x - 110, camera_pos.y - 120);
+    game.d_box.outline.setPosition(camera_pos.x - 117 ,camera_pos.y + 46);
+    game.d_box.text.setPosition(camera_pos.x - 102,camera_pos.y + 56);
+
     window.setView(game.camera);
     item_cleaning(game);
-    dialog_box_update(game.d_box);
   }
 }
 
@@ -244,7 +263,7 @@ void gameplay_draw(Game &game,AssetManager &am,sf::RenderWindow &window,bool fla
       npc_draw(game.actors[i],window);
     }
     player_draw(game.player,window);
-    npc_draw(game.collector,window);
+    npc_draw(game.actors[0],window);
     dialog_box_draw(game.d_box,window);
     window.draw(game.score_label);
   }
@@ -291,12 +310,13 @@ DialogBox dialog_box_generate(AssetManager &am)
   d_box.show = false;
   d_box.font = am.font;
   d_box.page_index = 0;
-  d_box.font_size = 20;
+  d_box.font_size = 12;
   d_box.turned_page = false;
   d_box.page_duration = 140;
-  d_box.default_text = "...!\n...!\n...!";
+  d_box.default_text = "...!\n...!\n...!\n...!";
+  //d_box.dialog.push_back(d_box.default_text);
 
-  d_box.size = {760,100};
+  d_box.size = {235,70};
   d_box.position = {20,480};
   d_box.text_position = {30,490};
 
@@ -309,7 +329,7 @@ DialogBox dialog_box_generate(AssetManager &am)
   d_box.outline.setPosition(d_box.position);
   d_box.outline.setOutlineThickness(2);
   d_box.outline.setFillColor(sf::Color::White);
-  d_box.outline.setSize(sf::Vector2f(760,100));
+  d_box.outline.setSize(d_box.size);
   d_box.outline.setOutlineColor(sf::Color::Blue);
 
   return d_box;
@@ -319,8 +339,8 @@ void dialog_box_draw(DialogBox &d_box,sf::RenderWindow &window)
 {
   if(d_box.show)
   {
-    window.draw(d_box.text);
     window.draw(d_box.outline);
+    window.draw(d_box.text);
   }
 }
 
@@ -358,8 +378,12 @@ void dialog_box_load_dialog(DialogBox &d_box,std::string p_dialog)
   }
 }
 
-void start_dialog(Game &game,DialogBox &d_box,Entity &npc,sf::RenderWindow &window)
+void start_dialog(Game &game)
 {
+  if(collision_detection_box(game.player.b_box,game.actors[0].b_box))
+  {
+    game.d_box.show = true;
+  }
 }
 
 // Game

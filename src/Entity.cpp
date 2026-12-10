@@ -11,11 +11,15 @@ Entity npc_generation(AssetManager &am,int sprite_index,sf::Vector2f start,sf::V
   npc.path_start = start;
   npc.path_end = end;
 
+
   // Generate transform
   npc.transform.position = npc.path_start;
   npc.transform.maxVel = npc.movement_pix / (0.5 * npc.movement_seconds);
   npc.transform.acceleration.x = pow(npc.transform.maxVel,2) / (2 * npc.movement_pix);
   npc.transform.acceleration.y = pow(npc.transform.maxVel,2) / (2 * npc.movement_pix);
+
+  // Generate bounds
+  npc.b_box = generate_bounding_box(npc.transform.position,{16,16});
 
   // Destination
   npc.destination = npc.path_end;
@@ -46,6 +50,7 @@ void npc_walk_to_destination(Entity &npc)
   {
     npc.transform.position.y += npc.transform.acceleration.y;
     npc.sprite.setPosition(npc.transform.position);
+    update_box_position(npc.b_box,npc.transform.position);
 
     return;
   }
@@ -53,6 +58,7 @@ void npc_walk_to_destination(Entity &npc)
   {
     npc.transform.position.y -= npc.transform.acceleration.y;
     npc.sprite.setPosition(npc.transform.position);
+    update_box_position(npc.b_box,npc.transform.position);
     return;
   }
   
@@ -60,12 +66,14 @@ void npc_walk_to_destination(Entity &npc)
   {
     npc.transform.position.x += npc.transform.acceleration.x;
     npc.sprite.setPosition(npc.transform.position);
+    update_box_position(npc.b_box,npc.transform.position);
     return;
   }
   else if(npc.destination.x < npc.sprite.getPosition().x && ((npc.sprite.getPosition().x - npc.destination.x) >= npc.transform.acceleration.x))
   {
     npc.transform.position.x -= npc.transform.acceleration.x;
     npc.sprite.setPosition(npc.transform.position);
+    update_box_position(npc.b_box,npc.transform.position);
     return;
   }
 }
@@ -90,6 +98,9 @@ Entity player_generation(AssetManager &am)
   player.transform.acceleration.x = pow(player.transform.maxVel,2) / (2 * player.movement_pix);
   player.transform.acceleration.y = pow(player.transform.maxVel,2) / (2 * player.movement_pix);
 
+  // Generate bounding box
+  player.b_box = generate_bounding_box(player.position,player.size);
+
   // Assign sprite
   player.sprite.setTexture(am.character_texture);
   player.sprite.setTextureRect(am.characters[85]);
@@ -105,22 +116,26 @@ void player_movement(Entity &player)
   {
     player.transform.position.x -= player.transform.acceleration.x;
     player.sprite.setPosition(player.transform.position);
+    update_box_position(player.b_box,player.transform.position);
   }
   else if((player.movement.moving_right) && (player.movement.moving_up == false) && (player.movement.moving_down == false))
   {
     player.transform.position.x += player.transform.acceleration.x;
     player.sprite.setPosition(player.transform.position);
+    update_box_position(player.b_box,player.transform.position);
   }
 
   if((player.movement.moving_up) && (player.movement.moving_left == false) && (player.movement.moving_right == false))
   {
     player.transform.position.y -= player.transform.acceleration.y;
     player.sprite.setPosition(player.transform.position);
+    update_box_position(player.b_box,player.transform.position);
   }
   else if((player.movement.moving_down) && (player.movement.moving_left == false) && (player.movement.moving_right == false))
   {
     player.transform.position.y += player.transform.acceleration.y;
     player.sprite.setPosition(player.transform.position);
+    update_box_position(player.b_box,player.transform.position);
   }
 }
 
@@ -135,6 +150,7 @@ void player_walk_to_detination(Entity &player,sf::Vector2f destination)
   {
     player.transform.position.y += player.transform.acceleration.y;
     player.sprite.setPosition(player.transform.position);
+    update_box_position(player.b_box,player.transform.position);
 
     return;
   }
@@ -142,6 +158,7 @@ void player_walk_to_detination(Entity &player,sf::Vector2f destination)
   {
     player.transform.position.y -= player.transform.acceleration.y;
     player.sprite.setPosition(player.transform.position);
+    update_box_position(player.b_box,player.transform.position);
     return;
   }
   
@@ -149,12 +166,14 @@ void player_walk_to_detination(Entity &player,sf::Vector2f destination)
   {
     player.transform.position.x += player.transform.acceleration.x;
     player.sprite.setPosition(player.transform.position);
+    update_box_position(player.b_box,player.transform.position);
     return;
   }
   else if(destination.x < player.sprite.getPosition().x && ((player.sprite.getPosition().x - destination.x) >= player.transform.acceleration.x))
   {
     player.transform.position.x -= player.transform.acceleration.x;
     player.sprite.setPosition(player.transform.position);
+    update_box_position(player.b_box,player.transform.position);
     return;
   }
 }
@@ -196,23 +215,27 @@ void handle_collision_player_box(Entity &player,BoundingBox b_box)
 
   if((player.movement.moving_left) && (b_box.right > p_left))
   {
-    player.transform.position.x = b_box.right + 1;
+    player.transform.position.x = b_box.right + 2;
     player.sprite.setPosition(player.transform.position);
+    update_box_position(player.b_box,player.transform.position);
   }
   if((player.movement.moving_right) && (b_box.left < p_right))
   {
-    player.transform.position.x = b_box.left - 1 - player.size.x;
+    player.transform.position.x = b_box.left - 2 - player.size.x;
     player.sprite.setPosition(player.transform.position);
+    update_box_position(player.b_box,player.transform.position);
   }
   if((player.movement.moving_up) && (b_box.bottom > p_top))
   {
-    player.transform.position.y = b_box.bottom + 1;
+    player.transform.position.y = b_box.bottom + 2;
     player.sprite.setPosition(player.transform.position);
+    update_box_position(player.b_box,player.transform.position);
   }
   if((player.movement.moving_down) && (b_box.top < p_bottom))
   {
     player.transform.position.y = b_box.top - 1 - player.size.y;
     player.sprite.setPosition(player.transform.position);
+    update_box_position(player.b_box,player.transform.position);
   }
 }
 

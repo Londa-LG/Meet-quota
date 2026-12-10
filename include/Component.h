@@ -73,9 +73,10 @@ void load_tiles(AssetManager &am,std::string texture_name);
 void load_characters(AssetManager &am,std::string texture_name);
 
 // Bounding box
+void update_box_position(BoundingBox &box,sf::Vector2f position);
 bool collision_detection_box(BoundingBox b_box1,BoundingBox b_box2);
 bool collision_detection_point(BoundingBox b_box,sf::Vector2f point);
-BoundingBox generate_bounding_box(sf::Vector2f poistion,sf::Vector2f size);
+BoundingBox generate_bounding_box(sf::Vector2f position,sf::Vector2f size);
 
 // Button
 Button button_generate_default();
