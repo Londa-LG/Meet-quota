@@ -144,6 +144,8 @@ void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am)
   game.layers[0] = layer_init("assets/layers/test_room_floor.csv");
   game.layers[1] = layer_init("assets/layers/test_room_objects.csv");
   game.layers[2] = layer_init("assets/layers/test_room_characters.csv");
+  dialog_box_load_dialog(game.d_box,"Hello there.\nWhat can I do for you?");
+
   game.camera_size = {240,240};
   ss << "Value: " << game.score;
   game.score_label.setFont(am.font);
@@ -151,6 +153,7 @@ void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am)
   game.score_label.setCharacterSize(12);
   game.score_label.setFillColor(sf::Color::Black);
   game.camera.reset(sf::FloatRect(0,0,game.camera_size.x,game.camera_size.y));
+
   game.player = player_generation(am);
   game.actors.push_back(npc_generation(am,84,{50,90},{300,200}));
   
@@ -221,9 +224,10 @@ void gameplay_event_handling(Game &game,sf::Event &event,bool flags[])
 
 void handle_npc_collisions(Game &game)
 {
-  if(collision_detection_box(game.player.b_box,game.actors[0].b_box))
+  if(collision_detection_player(game.player,game.actors[0].b_box))
   {
-    //handle_collision_player_box(game.player,game.actors[0].b_box);
+    handle_collision_player_box(game.player,game.actors[0].b_box);
+    start_dialog(game);
   }
 }
 
@@ -232,16 +236,19 @@ void gameplay_update(Game &game,sf::RenderWindow &window,bool flags[])
   sf::Vector2f camera_pos = {game.player.sprite.getPosition().x,game.player.sprite.getPosition().y};
   if((flags[1]) && (!flags[2]))
   {
-    start_dialog(game);
+
     player_movement(game.player);
+
     handle_npc_collisions(game);
-    dialog_box_update(game.d_box);
+
     item_collection(game);
+    dialog_box_update(game.d_box);
 
     game.camera.setCenter(camera_pos.x,camera_pos.y);
     game.score_label.setPosition(camera_pos.x - 110, camera_pos.y - 120);
-    game.d_box.outline.setPosition(camera_pos.x - 117 ,camera_pos.y + 46);
+
     game.d_box.text.setPosition(camera_pos.x - 102,camera_pos.y + 56);
+    game.d_box.outline.setPosition(camera_pos.x - 117 ,camera_pos.y + 46);
 
     window.setView(game.camera);
     item_cleaning(game);
@@ -314,7 +321,6 @@ DialogBox dialog_box_generate(AssetManager &am)
   d_box.turned_page = false;
   d_box.page_duration = 140;
   d_box.default_text = "...!\n...!\n...!\n...!";
-  //d_box.dialog.push_back(d_box.default_text);
 
   d_box.size = {235,70};
   d_box.position = {20,480};
@@ -380,10 +386,7 @@ void dialog_box_load_dialog(DialogBox &d_box,std::string p_dialog)
 
 void start_dialog(Game &game)
 {
-  if(collision_detection_box(game.player.b_box,game.actors[0].b_box))
-  {
-    game.d_box.show = true;
-  }
+  game.d_box.show = true;
 }
 
 // Game

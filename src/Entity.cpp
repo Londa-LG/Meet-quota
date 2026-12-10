@@ -215,25 +215,29 @@ void handle_collision_player_box(Entity &player,BoundingBox b_box)
 
   if((player.movement.moving_left) && (b_box.right > p_left))
   {
-    player.transform.position.x = b_box.right + 2;
+    player.transform.position.x = b_box.right + 1;
+
     player.sprite.setPosition(player.transform.position);
     update_box_position(player.b_box,player.transform.position);
   }
   if((player.movement.moving_right) && (b_box.left < p_right))
   {
-    player.transform.position.x = b_box.left - 2 - player.size.x;
+    player.transform.position.x = b_box.left - 1 - player.size.x;
+
     player.sprite.setPosition(player.transform.position);
     update_box_position(player.b_box,player.transform.position);
   }
   if((player.movement.moving_up) && (b_box.bottom > p_top))
   {
-    player.transform.position.y = b_box.bottom + 2;
+    player.transform.position.y = b_box.bottom + 1;
+
     player.sprite.setPosition(player.transform.position);
     update_box_position(player.b_box,player.transform.position);
   }
   if((player.movement.moving_down) && (b_box.top < p_bottom))
   {
     player.transform.position.y = b_box.top - 1 - player.size.y;
+
     player.sprite.setPosition(player.transform.position);
     update_box_position(player.b_box,player.transform.position);
   }
