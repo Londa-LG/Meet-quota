@@ -141,9 +141,8 @@ void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am)
 {
   std::stringstream ss;
   game.score = 0;
-  game.layers[0] = layer_init("assets/layers/test_room_floor.csv");
-  game.layers[1] = layer_init("assets/layers/test_room_objects.csv");
-  game.layers[2] = layer_init("assets/layers/test_room_characters.csv");
+  game.layers[0] = layer_init("assets/layers/map_Ground.csv");
+  game.layers[1] = layer_init("assets/layers/map_Trees.csv");
   dialog_box_load_dialog(game.d_box,"Hello there.\nWhat can I do for you?");
 
   game.camera_size = {240,240};
