@@ -112,30 +112,54 @@ Entity player_generation(AssetManager &am)
 
 void player_movement(Entity &player)
 {
+  int new_position,max_width,max_height;
+  max_width = 640;
+  max_height = 640;
+
   if((player.movement.moving_left) && (player.movement.moving_up == false) && (player.movement.moving_down == false))
   {
-    player.transform.position.x -= player.transform.acceleration.x;
-    player.sprite.setPosition(player.transform.position);
-    update_box_position(player.b_box,player.transform.position);
+    new_position = player.transform.position.x - player.transform.acceleration.x;
+
+    if((new_position > 0) && ((new_position + 16) < max_width))
+    {
+      player.transform.position.x = new_position;
+      player.sprite.setPosition(player.transform.position);
+      update_box_position(player.b_box,player.transform.position);
+    }
   }
   else if((player.movement.moving_right) && (player.movement.moving_up == false) && (player.movement.moving_down == false))
   {
-    player.transform.position.x += player.transform.acceleration.x;
-    player.sprite.setPosition(player.transform.position);
-    update_box_position(player.b_box,player.transform.position);
+    new_position = player.transform.position.x + player.transform.acceleration.x;
+
+    if((new_position > 0) && ((new_position + 16) < max_width))
+    {
+      player.transform.position.x = new_position;
+      player.sprite.setPosition(player.transform.position);
+      update_box_position(player.b_box,player.transform.position);
+    }
   }
 
   if((player.movement.moving_up) && (player.movement.moving_left == false) && (player.movement.moving_right == false))
   {
-    player.transform.position.y -= player.transform.acceleration.y;
-    player.sprite.setPosition(player.transform.position);
-    update_box_position(player.b_box,player.transform.position);
+    new_position = player.transform.position.y - player.transform.acceleration.y;
+
+    if((new_position > 0) && ((new_position + 16) < max_height))
+    {
+      player.transform.position.y = new_position;
+      player.sprite.setPosition(player.transform.position);
+      update_box_position(player.b_box,player.transform.position);
+    }
   }
   else if((player.movement.moving_down) && (player.movement.moving_left == false) && (player.movement.moving_right == false))
   {
-    player.transform.position.y += player.transform.acceleration.y;
-    player.sprite.setPosition(player.transform.position);
-    update_box_position(player.b_box,player.transform.position);
+    new_position = player.transform.position.y + player.transform.acceleration.y;
+    
+    if((new_position > 0) && ((new_position + 16) < max_height))
+    {
+      player.transform.position.y = new_position;
+      player.sprite.setPosition(player.transform.position);
+      update_box_position(player.b_box,player.transform.position);
+    }
   }
 }
 

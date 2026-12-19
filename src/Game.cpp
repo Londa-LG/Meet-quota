@@ -145,7 +145,7 @@ void gameplay_init(Game &game,sf::RenderWindow &window,AssetManager &am)
   game.layers[1] = layer_init("assets/layers/map_Trees.csv");
   dialog_box_load_dialog(game.d_box,"Hello there.\nWhat can I do for you?");
 
-  game.camera_size = {240,240};
+  game.camera_size = {320,320};
   ss << "Value: " << game.score;
   game.score_label.setFont(am.font);
   game.score_label.setString(ss.str());
@@ -230,6 +230,35 @@ void handle_npc_collisions(Game &game)
   }
 }
 
+void camera_detect_boarder(sf::View &camera,int window_width,int window_height)
+{
+  sf::Vector2f camera_size,camera_position,camera_center;
+
+  camera_size = camera.getSize();
+  camera_center = camera.getCenter();
+  camera_position.x = camera_center.x - camera_size.x/2;
+  camera_position.y = camera_center.y - camera_size.y/2;
+
+  if((camera_center.x - camera_size.x/2) <= 0)
+  {
+    camera_center.x = camera_size.x/2;
+  }
+  if((camera_center.y - camera_size.y/2) <= 0)
+  {
+    camera_center.y = camera_size.y/2;
+  }
+  if((camera_center.x + camera_size.x/2) >= window_width)
+  {
+    camera_center.x = window_width - camera_size.x/2;
+  }
+  if((camera_center.y + camera_size.y/2) >= window_height)
+  {
+    camera_center.y = window_height - camera_size.y/2;
+  }
+
+  camera.setCenter(camera_center.x,camera_center.y);
+}
+
 void gameplay_update(Game &game,sf::RenderWindow &window,bool flags[])
 {
   sf::Vector2f camera_pos = {game.player.sprite.getPosition().x,game.player.sprite.getPosition().y};
@@ -244,10 +273,11 @@ void gameplay_update(Game &game,sf::RenderWindow &window,bool flags[])
     dialog_box_update(game.d_box);
 
     game.camera.setCenter(camera_pos.x,camera_pos.y);
-    game.score_label.setPosition(camera_pos.x - 110, camera_pos.y - 120);
+    camera_detect_boarder(game.camera,game.width,game.height);
+    game.score_label.setPosition(game.camera.getCenter().x - 150, game.camera.getCenter().y - 160);
 
-    game.d_box.text.setPosition(camera_pos.x - 102,camera_pos.y + 56);
-    game.d_box.outline.setPosition(camera_pos.x - 117 ,camera_pos.y + 46);
+    game.d_box.text.setPosition(game.camera.getCenter().x - 147,game.camera.getCenter().y + 96);
+    game.d_box.outline.setPosition(game.camera.getCenter().x - 158,game.camera.getCenter().y + 87);
 
     window.setView(game.camera);
     item_cleaning(game);
@@ -321,7 +351,7 @@ DialogBox dialog_box_generate(AssetManager &am)
   d_box.page_duration = 140;
   d_box.default_text = "...!\n...!\n...!\n...!";
 
-  d_box.size = {235,70};
+  d_box.size = {316,70};
   d_box.position = {20,480};
   d_box.text_position = {30,490};
 
@@ -420,8 +450,8 @@ void run(Game &game)
 
 void game_init(Game &game)
 {
-  game.width = 600;
-  game.height = 600;
+  game.width = 640;
+  game.height = 640;
   game.frame_rate = 60;
   game.full_screen = false;
   game.title = "Meet Quota";
